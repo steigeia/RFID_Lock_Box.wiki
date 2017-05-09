@@ -9,6 +9,3 @@ The first wire on the left is used as a slave select for the RFID reader which c
 # Data Logging Shield
 
 The 3 SPI PINS, digital pins 13, 11, and 12 for SCK, MOSI, and MISO respectively, are also used by the Data Logging Shield to communicate with the SD Card slot. The SD Card slot also uses digital pin 10 as the slave select pin for SPI communications with the SD Card. The Real Time Clock uses I2C through analog pins 4 and 5, SDA and SCL respectively.
-
-# Pictures of Wiring
-
