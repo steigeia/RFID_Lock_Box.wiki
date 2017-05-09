@@ -12,10 +12,3 @@ The 3 SPI PINS, digital pins 13, 11, and 12 for SCK, MOSI, and MISO respectively
 
 # Pictures of Wiring
 
-![](https://github.com/steigeia/RFID_UNID_LOGGER/blob/master/wiki%20files/IMG_0605.JPG)
-
-![](https://github.com/steigeia/RFID_UNID_LOGGER/blob/master/wiki%20files/IMG_0607.JPG)
-
-![](https://github.com/steigeia/RFID_UNID_LOGGER/blob/master/wiki%20files/IMG_0608.JPG)
-
-![](https://github.com/steigeia/RFID_UNID_LOGGER/blob/master/wiki%20files/IMG_0609.JPG)
