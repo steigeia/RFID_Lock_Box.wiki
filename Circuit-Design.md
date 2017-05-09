@@ -1,4 +1,4 @@
-![schematic design](https://github.com/steigeia/RFID_UNID_LOGGER/blob/master/wiki%20files/schematic.png)
+![schematic design](https://github.com/steigeia/RFID_Lock_Box/blob/master/Media/Arduino-Uno-r3-with-RFID-RC522_bb.png)
 
 # RC522 MIFARE Module Connections
 
