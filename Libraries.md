@@ -56,7 +56,7 @@ The final functions that are used are `AddicoreRFID_Halt()` and `ClearBitMask(St
 
 # AESLib
 
-The only time that this library is used can be seen below.
+the AESLib can be download from [here](https://github.com/DavyLandman/AESLib) and can be found in the github code [here](https://github.com/steigeia/RFID_Lock_Box/tree/master/Libraries/AESLib-master). The only time that this library is used can be seen below.
 
     aes128_enc_single(crypt_key, ret);
 
