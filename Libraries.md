@@ -21,16 +21,44 @@ The above code implies that in order to change which pins are used for SS and Re
     myRFID.Advanced_Setup_AddicoreRFID(chipSelectRFID, resetRFID);
     myRFID.AddicoreRFID_Init();
 
-Another 2 functions that is used are for selecting and reading the UNID of a RFID card. These function can be seen below.
+Another 3 functions that are used are for finding, reading the UNID of, and selecting a RFID card. These function can be seen below.
 
-    stat = myRFID.AddicoreRFID_Request(PICC_REQIDL , str);//search area for cards
-    stat = myRFID.AddicoreRFID_Anticoll(str);//read selected card with anticollision detection
+    myRFID.AddicoreRFID_Request(PICC_REQIDL , ret);
+    myRFID.AddicoreRFID_Anticoll(serNum);
+    myRFID.AddicoreRFID_SelectTag(serNum);
 
-The `PICC_REQUIDL` searchs the antenna area and selects a card. In `AddicoreRFID_Request(PICC_REQIDL , str)`, str is a unsigned char* that contains information about the type of RFID chip is in the card but this is not used in this project. In `AddicoreRFID_Anticoll(str)`, str is an unsigned char* that contains the 4 byte UNID and a 1 byte checksum which should be the exclusive or of all 4 of the UNID bytes. both functions return a status btye which can be one of the following values.
+The `PICC_REQUIDL` searchs the antenna area and selects a card. In `AddicoreRFID_Request(PICC_REQIDL , ret)`, ret is a unsigned char* that contains information about the type of RFID chip is in the card but this is not used in this project. In `AddicoreRFID_Anticoll(serNum)`, serNum is an unsigned char* that contains the 4 byte UNID and a 1 byte checksum which should be the exclusive or of all 4 of the UNID bytes. This `serNum` is then used to select the card, if any were found by `AddicoreRFID_Request(PICC_REQIDL , ret)`, by calling `AddicoreRFID_SelectTag(serNum)`.
+
+The next step is to see if the card uses the same security key which is done by the function call seen below.
+
+    stat = myRFID.AddicoreRFID_Auth(PICC_AUTHENT1A, key_addr, keyA, serNum);
+    if (stat == MI_OK) {//if it works read the id off of the card
+
+In order to understand what this is doing you must first understand the internals of a MIFARE 1K Card which can be found [here](http://cache.nxp.com/documents/data_sheet/MF1S50YYX_V1.pdf). The most basic knowledge that you need is that there are 16 sectors (0-15) of 4 block each going from block 0-63 with the 0 block be read only and containing the manufacturer data. Each block contains 16 individual bytes. The first 3 blocks of each sector (0-2) contain data while the 4 block (3) is a sector trailer which contains 2 6 byte access keys, Key A & Key B, as well as 3 bytes that determine the access level of those keys and 1 data byte. `AddicoreRFID_Auth(PICC_AUTHENT1A, key_addr, keyA, serNum)` makes it so that you can read and write data to certain parts of the RFID card as long as the correct information is entered. The key_addr needs to be the fourth block of a sector, in my code it is block 7 witch is the sector trailer for sector 1. It is important that key-addr is the sector trailer for the sector you want to read/write because the authorization only works for one sector at a time. In my case I am reading from and writing to block 4 and 7 which are both in sector 1 so I made sure that I choose the sector trailer of sector 1. keyA needs to be the correct Key A for that sector trailer. It also possible to use Key B depending an the access bit but you would need to change `PICC_AUTHENT1A` to `PICC_AUTHENT1B`. If everything has gone right after that function call, there was a card and the authorization worked, then stat should be MI_OK which is explained down below.
+
+Once the sector has been authorize, that sector of the RFID card can now be read from or written to as seen the code below. 
+
+    myRFID.AddicoreRFID_Write(ID_addr, cardID);
+    myRFID.AddicoreRFID_Read(ID_addr, ret);
+
+for `AddicoreRFID_Write(ID_addr, cardID)`, `cardID` is the 16 byte array that is written to block `ID_addr`. for `AddicoreRFID_Read(ID_addr, ret)`, `ret` is the 16 byte array that is read from block `ID_addr`.
+
+All of these functions except `AddicoreRFID_SelectTag(serNum)` return a status btye which can be one of the following values.
 
     //AddicoreRFID error codes
     #define MI_OK                   0
     #define MI_NO_TAG_ERR           1
     #define MI_ERR                  2
 
-The final function that is used is `AddicoreRFID_Halt()` which puts the selected card into hibernation to avoid filling up chip's buffer.
+`AddicoreRFID_SelectTag(serNum)` returns the capacity of the card instead of one of the error codes listed above.
+
+The final functions that are used are `AddicoreRFID_Halt()` and `ClearBitMask(Status2Reg, 0x08)` which effectively allow the card and reader to be used again. `AddicoreRFID_Halt()` end the communication protocol on the RFID chip side while `ClearBitMask(Status2Reg, 0x08)` resets the transmission status of the RC522 chip so that i can communcate with a new RFID chip. 
+
+# AESLib
+
+The only time that this library is used can be seen below.
+
+    aes128_enc_single(crypt_key, ret);
+
+This function takes in a 16 byte array as a `crypt_key` which is used to encrypt `ret` which is also a 16 byte array
+
