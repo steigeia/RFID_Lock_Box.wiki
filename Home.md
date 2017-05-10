@@ -4,4 +4,4 @@ The purpose of this project was to create a lock Box that uses RFID cards to acc
 
 Video of system working:
 
-[![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/Mu0e0FIDjzo/0.jpg)](https://www.youtube.com/watch?v=Mu0e0FIDjzo)
+[![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/_DvPHGI8Tos/0.jpg)](https://www.youtube.com/watch?v=_DvPHGI8Tos)
